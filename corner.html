@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PBVB5QC3KN"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PBVB5QC3KN');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<style>
+.corner-canvas, .confetti-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.confetti-canvas { pointer-events: none; }
+.corner-hud { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 3000; padding: 12px 36px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-family: var(--font); font-size: 32px; white-space: nowrap; }
+.corner-back { position: fixed; left: 18px; bottom: 16px; z-index: 3000; color: rgba(255, 255, 255, 0.55); font-family: var(--font); font-size: 16px; text-decoration: none; }
+.corner-back:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="deck-viewport"><div class="deck-stage">
+<canvas class="corner-canvas" width="1920" height="1080"></canvas>
+<canvas class="confetti-canvas" width="1920" height="1080"></canvas>
+</div></div>
+<div class="corner-hud"></div>
+<a class="corner-back" href="./index.html#37">← back to the deck</a>
+<script>
+const STAGE_W = 1920;
+const STAGE_H = 1080;
+const stage = document.querySelector('.deck-stage');
+function fit() {
+  const s = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H);
+  stage.style.transform = `translate(${(innerWidth - STAGE_W * s) / 2}px, ${(innerHeight - STAGE_H * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.querySelector('.corner-canvas');
+const cx = cv.getContext('2d');
+const hud = document.querySelector('.corner-hud');
+const LEAD_S = 8;
+/* DVD-style logo: heavy italic word on top, a disc (ellipse) below with a cut-out word */
+const LOGO_TOP = 'MEMES';
+const LOGO_DISC = 'LOL';
+const LOGO_FONT = "'Arial Black', 'Helvetica Neue', Impact, sans-serif";
+const LOGO_COMIC = "'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive";
+const LOGO_COLORS = ['#ffd400', '#3ee6ff', '#ff5fd2', '#7dff6a', '#ff3b3b', '#b44bff'];
+const LOGO_W = 380;
+const LOGO_H = 250;
+const DISC_RY = 48;
+const DISC_FONT_SIZE = 56;
+const TOP_CENTER_Y = 82;
+const FIT_PROBE_SIZE = 100;
+/* Main logo moves in straight lines and hits a corner every MAIN_CYCLE_S seconds.
+   MAIN_X_TRIPS / MAIN_Y_TRIPS = full wall-to-wall trips per cycle (no shared factor). */
+const MAIN_CYCLE_S = 240;
+const MAIN_X_TRIPS = 13;
+const MAIN_Y_TRIPS = 25;
+const MAIN_START_FRAC = 0.4;
+const CORNER_MS = 2200;
+const CORNER_SIZE = 90;
+const CORNER_CENTER_SIZE = 220;
+const CORNER_PAD_X = 260;
+/* Last slide only: a crowd of smaller logos (px per second) */
+const FINALE_LOGOS = [
+    { scale: 0.9, vx: 210, vy: 150 },
+    { scale: 0.7, vx: -180, vy: 230 },
+    { scale: 0.6, vx: 250, vy: -170 },
+    { scale: 0.5, vx: -220, vy: -200 },
+    { scale: 0.8, vx: 160, vy: -190 },
+];
+
+/* Size the top word so it spans the logo width */
+cx.font = `italic 900 ${FIT_PROBE_SIZE}px ${LOGO_FONT}`;
+const TOP_SIZE = Math.floor((FIT_PROBE_SIZE * LOGO_W) / cx.measureText(LOGO_TOP).width);
+
+function drawLogo(c, x, y, scale, color) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.fillStyle = color;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `italic 900 ${TOP_SIZE}px ${LOGO_FONT}`;
+    c.fillText(LOGO_TOP, LOGO_W / 2, TOP_CENTER_Y);
+    c.beginPath();
+    c.ellipse(LOGO_W / 2, LOGO_H - DISC_RY, LOGO_W / 2, DISC_RY, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalCompositeOperation = 'destination-out';
+    c.font = `italic 900 ${DISC_FONT_SIZE}px ${LOGO_FONT}`;
+    c.fillText(LOGO_DISC, LOGO_W / 2, LOGO_H - DISC_RY + 3);
+    c.restore();
+}
+
+/* Triangle wave: position of a point bouncing between 0 and len */
+function tri(u, len) {
+    const m = ((u % (2 * len)) + 2 * len) % (2 * len);
+    return m <= len ? m : 2 * len - m;
+}
+
+const RANGE_X = STAGE_W - LOGO_W;
+const RANGE_Y = STAGE_H - LOGO_H;
+const MAIN_VX = (MAIN_X_TRIPS * RANGE_X) / MAIN_CYCLE_S;
+const MAIN_VY = (MAIN_Y_TRIPS * RANGE_Y) / MAIN_CYCLE_S;
+let colorIdx = 0;
+let hitsX = null;
+let hitsY = null;
+let cornerUntil = 0;
+let cornerAt = [0, 0];
+
+function drawMain(ts, centerFlash = false) {
+    cx.clearRect(0, 0, STAGE_W, STAGE_H);
+    const t = (REDUCED ? 0 : ts) / 1000 + MAIN_START_FRAC * MAIN_CYCLE_S;
+    const u = MAIN_VX * t;
+    const v = MAIN_VY * t;
+    const nx = Math.floor(u / RANGE_X);
+    const ny = Math.floor(v / RANGE_Y);
+    const x = tri(u, RANGE_X);
+    const y = tri(v, RANGE_Y);
+    if (hitsX !== null && (nx !== hitsX || ny !== hitsY)) {
+        colorIdx = (colorIdx + 1) % LOGO_COLORS.length;
+        if (nx !== hitsX && ny !== hitsY) { cornerUntil = ts + CORNER_MS; cornerAt = [x + LOGO_W / 2, y + LOGO_H / 2]; }
+    }
+    hitsX = nx;
+    hitsY = ny;
+    drawLogo(cx, x, y, 1, LOGO_COLORS[colorIdx]);
+    if (ts < cornerUntil) {
+        cx.font = `700 ${centerFlash ? CORNER_CENTER_SIZE : CORNER_SIZE}px ${LOGO_COMIC}`;
+        cx.fillStyle = LOGO_COLORS[colorIdx];
+        cx.textAlign = 'center';
+        if (centerFlash) {
+            cx.textBaseline = 'middle';
+            cx.fillText('CORNER!', STAGE_W / 2, STAGE_H / 2);
+        } else {
+            cx.fillText('CORNER!', Math.min(Math.max(cornerAt[0], CORNER_PAD_X), STAGE_W - CORNER_PAD_X), Math.min(Math.max(cornerAt[1], CORNER_SIZE), STAGE_H - CORNER_SIZE));
+        }
+    }
+}
+
+
+/* === CORNER DEMO: starts LEAD_S seconds before a perfect corner hit. R replays. === */
+let t0 = 0;
+function replay(ts) { t0 = ts; colorIdx = 0; hitsX = null; hitsY = null; cornerUntil = 0; }
+addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') replay(performance.now()); });
+
+/* === CELEBRATION: confetti burst from the corner, then confetti rain === */
+const confettiCx = document.querySelector('.confetti-canvas').getContext('2d');
+const CONFETTI_COLORS = LOGO_COLORS.concat(['#ffffff']);
+const BURST_COUNT = 200;
+const RAIN_COUNT = 160;
+const RAIN_MS = 2200;
+const GRAVITY = 900;
+const DRAG = 0.55;
+const SPREAD_RAD = 1.3;
+const BURST_SPEED = [350, 1500];
+const CONFETTI_LIFE_S = 4;
+const rnd = (a, b) => a + Math.random() * (b - a);
+let confetti = [];
+let lastCorner = 0;
+let rainUntil = 0;
+let lastTs = 0;
+function piece(x, y, vx, vy) {
+  confetti.push({ x, y, vx, vy, rot: rnd(0, 6.28), vr: rnd(-9, 9), w: rnd(10, 22), h: rnd(6, 12), c: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)], life: CONFETTI_LIFE_S });
+}
+function burst(x, y) {
+  /* Aim into the stage from whichever corner was hit */
+  const base = Math.atan2(y < STAGE_H / 2 ? 1 : -1, x < STAGE_W / 2 ? 1 : -1);
+  for (let i = 0; i < BURST_COUNT; i++) {
+    const a = base + rnd(-SPREAD_RAD, SPREAD_RAD), s = rnd(BURST_SPEED[0], BURST_SPEED[1]);
+    piece(x, y, Math.cos(a) * s, Math.sin(a) * s);
+  }
+}
+function stepConfetti(ts, dt) {
+  if (ts < rainUntil) {
+    const n = Math.round((RAIN_COUNT * dt * 1000) / RAIN_MS);
+    for (let i = 0; i < n; i++) piece(rnd(0, STAGE_W), -20, rnd(-80, 80), rnd(100, 320));
+  }
+  confettiCx.clearRect(0, 0, STAGE_W, STAGE_H);
+  confetti = confetti.filter(p => p.life > 0 && p.y < STAGE_H + 40);
+  confetti.forEach(p => {
+    p.vy += GRAVITY * dt;
+    p.vx -= p.vx * DRAG * dt;
+    p.vy -= p.vy * DRAG * dt * 0.5;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt;
+    confettiCx.save();
+    confettiCx.globalAlpha = Math.min(1, p.life);
+    confettiCx.translate(p.x, p.y);
+    confettiCx.rotate(p.rot);
+    confettiCx.fillStyle = p.c;
+    confettiCx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confettiCx.restore();
+  });
+}
+addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') confetti = []; });
+
+function frameCorner(ts) {
+  const local = ts - t0;
+  drawMain(local + (MAIN_CYCLE_S - MAIN_START_FRAC * MAIN_CYCLE_S - LEAD_S) * 1000, true);
+  const left = LEAD_S - local / 1000;
+  hud.textContent = left > 0 ? `Corner in ${Math.ceil(left)}s` : 'R: replay';
+  if (cornerUntil !== lastCorner) {
+    lastCorner = cornerUntil;
+    if (cornerUntil > 0 && !REDUCED) { burst(cornerAt[0], cornerAt[1]); rainUntil = ts + RAIN_MS; }
+  }
+  const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0;
+  lastTs = ts;
+  stepConfetti(ts, dt);
+  if (!REDUCED) requestAnimationFrame(frameCorner);
+}
+replay(performance.now());
+requestAnimationFrame(frameCorner);
+</script>
+</body>
+</html>
