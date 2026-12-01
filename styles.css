@@ -162,6 +162,9 @@ svg {
     --win-face: #c0c0c0;
     --win-title-a: #000080;
     --win-title-b: #1084d0;
+    --cap-bg: var(--paper);
+    --cap-fill: #000;
+    --cap-stroke: var(--paper);
 }
 
 .slide {
@@ -547,7 +550,7 @@ ul.body { padding-left: 1.4em; }
     box-sizing: border-box;
     border: 10px solid transparent;
     border-image: linear-gradient(135deg, #ff3b3b, #ffd400, #3ee66a, #38c8ff, #b44bff) 1;
-    background: #12162b;
+    background: var(--cap-bg);
     transform: rotate(-5deg);
 }
 .cap-letter {
@@ -555,8 +558,8 @@ ul.body { padding-left: 1.4em; }
     font-weight: 700;
     font-size: calc(var(--cap) * 0.85);
     line-height: 1;
-    color: #fff;
-    -webkit-text-stroke: 8px #000;
+    color: var(--cap-fill);
+    -webkit-text-stroke: 8px var(--cap-stroke);
     paint-order: stroke fill;
 }
 .glasses { position: absolute; left: -6%; top: 20%; width: 112%; max-width: none; height: auto; }
