@@ -8,6 +8,7 @@
 const STAGE_W = 1920;
 const STAGE_H = 1080;
 const FLIP_MS = 400;
+const KEEP_SLIDE_COUNT = 2;
 const SWIPE_PX = 50;
 const RICK_CLICKS = 3;
 const RICK_ID = 'dQw4w9WgXcQ';
@@ -52,6 +53,7 @@ const bar = document.querySelector('.progress-bar');
 let idx = 0;
 let step = 0;
 let audioFrame = null;
+const KEEP_SLIDE = slides.findIndex(s => s.hasAttribute('data-audio-keep'));
 
 /* === STAGE SCALING === */
 function fit() {
@@ -117,8 +119,9 @@ function render() {
         const [from, to = from] = el.dataset.show.split('-').map(Number);
         el.classList.toggle('shown', step >= from && step <= to);
     });
-    const audioEnd = cur.dataset.audioEnd ? +cur.dataset.audioEnd : Infinity;
-    const wantAudio = cur.dataset.audio && step >= (+cur.dataset.audioStep || 0) && step <= audioEnd ? cur.dataset.audio : null;
+    let wantAudio = cur.dataset.audio && step >= (+cur.dataset.audioStep || 0) ? cur.dataset.audio : null;
+    /* A data-audio-keep slide keeps its audio playing until KEEP_SLIDE_COUNT slides have passed, counting itself */
+    if (!wantAudio && KEEP_SLIDE >= 0 && idx > KEEP_SLIDE && idx < KEEP_SLIDE + KEEP_SLIDE_COUNT) wantAudio = slides[KEEP_SLIDE].dataset.audio;
     setAudio(wantAudio);
     syncRick(cur);
 }
