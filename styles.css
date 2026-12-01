@@ -421,7 +421,7 @@ ul.body { padding-left: 1.4em; }
 .pair .frame img { width: auto; height: var(--pair-h); max-width: 800px; }
 .pair > .frame:nth-child(even) { transform: rotate(1.5deg); }
 .layout-pair.galaxy { --copy-w: 780px; --pair-right: 160px; --pair-h: 680px; }
-.layout-pair.text { --copy-w: 580px; --pair-right: 100px; --pair-h: 770px; }
+.layout-pair.text { --copy-w: 580px; --pair-right: 100px; --pair-h: 520px; }
 /* Pairs tilt in opposite directions */
 .row > :nth-child(even) .frame,
 .row > .frame:nth-child(even) { transform: rotate(1.5deg); }
@@ -455,6 +455,9 @@ ul.body { padding-left: 1.4em; }
 .play-btn.nope { animation: nope 0.4s; }
 @keyframes nope { 20% { transform: translateX(-22px) rotate(-3deg); } 50% { transform: translateX(22px) rotate(3deg); } 80% { transform: translateX(-12px); } }
 .rick-frame { width: 1120px; height: 630px; border: 0; }
+.row.clips { top: 400px; height: 480px; gap: 96px; }
+.clip-btn { width: 560px; height: 360px; border: 0; border-radius: 48px; background: var(--accent2); color: #fff; font: inherit; font-size: 120px; cursor: pointer; box-shadow: 14px 14px 0 var(--accent); outline: none; }
+.clip-btn:active { transform: translate(8px, 8px); box-shadow: 6px 6px 0 var(--accent); }
 
 /* === CYCLE DIAGRAM === */
 .cycle { position: absolute; inset: 0; z-index: 2; }

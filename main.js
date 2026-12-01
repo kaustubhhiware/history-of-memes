@@ -107,6 +107,12 @@ function syncRick(cur) {
 }
 document.querySelector('.play-btn')?.addEventListener('click', () => next());
 
+/* Sound slide: each button replays its own clip on click */
+document.querySelectorAll('.clip-btn').forEach(b => b.addEventListener('click', () => {
+    stopAudio();
+    audioFrame = mountFrame(stage, b.dataset.clip, 'audio-frame');
+}));
+
 /* === RENDER + NAVIGATION === */
 function maxStep(s) { return +s.dataset.steps || 0; }
 function render() {

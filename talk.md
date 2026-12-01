@@ -81,7 +81,7 @@ If you're wondering, the one on the left is right. The one on the right is wrong
 ## Text can be meme
 
 [two columns]
-| ![cylinder](./images/cylinder.webp) | ![dead-wife](./images/dead-wife.jpeg) |
+| ![press-f](./images/press-f.jpeg) | ![wendys](./images/wendys.jpg) |
 
 ---
 
@@ -89,10 +89,9 @@ If you're wondering, the one on the left is right. The one on the right is wrong
 
 ---
 
-[play this video in the background, but only for the duration of this slide: No visible component, just sound]
-https://youtu.be/eN6jkWxxm2Y?si=6dK_t-sknsHHRnpJ
-
-![cbat](./images/cbat.png)
+[two big buttons, titled with just the name. Each plays its clip on click, no visible video]
+- bruh: https://youtu.be/IUNOCi0RxhA
+- faaah: https://youtu.be/-BqVKDB9sDw
 
 ---
 
