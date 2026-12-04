@@ -408,9 +408,9 @@ ul.body { padding-left: 1.4em; }
 /* Purpose butter: 30% bigger (580px tall -> 754px tall) */
 .img-wrap.butter { top: 90px; height: 900px; }
 .img-wrap.butter .frame img { max-width: 340px; max-height: 754px; }
-/* Symphony 4/4: Reddit video embed */
+/* Symphony 4/4: Reddit video (local file) */
 .img-wrap.big { left: 920px; top: 40px; width: 900px; height: 1000px; }
-.reddit-embed { width: 820px; height: 662px; border: 0; background: #fff; }
+.reddit-embed { max-width: 100%; max-height: 900px; border: 0; background: #000; }
 
 /* Tall pairs: title on the left, two tall framed images on the right */
 .layout-pair .pair-arc { position: absolute; left: var(--pad-x); top: 96px; z-index: 2; }

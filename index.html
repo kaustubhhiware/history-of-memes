@@ -1,20 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-PBVB5QC3KN"></script>
 <script>
+const GA_ID = 'G-PBVB5QC3KN';
+/* Analytics only on the web. Offline (file://) has no network. */
+if (location.protocol.startsWith('http')) {
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', 'G-PBVB5QC3KN');
+  gtag('config', GA_ID);
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.append(s);
+}
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>History of Memes</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./fonts/fonts.css">
 <link rel="preload" as="image" href="./images/rainbow-cat.webp">
 <link rel="preload" as="image" href="./images/kaustubh.jpg">
 <link rel="preload" as="image" href="./images/definition.png">
@@ -117,7 +122,7 @@
 </section>
 <section class="slide content layout-panels" data-steps="3" >
   <div class="accent-bar"></div>
-  <div class="panel layout-image-right" data-show="0"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (1/4)</h2></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>dolphin.jpeg - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/dolphin.jpeg" alt="dolphin"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="1"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (2/4)</h2></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>google-zara.gif - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/google-zara.gif" alt="google zara"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="2"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (3/4)</h2><div class="body reveal d3">The dolphin becomes a pose in a song</div></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>dolphin-pose.avif - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/dolphin-pose.avif" alt="dolphin pose"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="3"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I am a part of your symphony (4/4)</h2><div class="body reveal d3">The pose becomes a part of the lore</div></div><div class="img-wrap big"><iframe class="reddit-embed" src="https://embed.reddit.com/r/ContagiousLaughter/comments/1xzadvz/of_a_performance/" title="Reddit: of a performance" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div></div><div class="slide-event">Nerd Nite Tokyo #84 · 2026.12.11</div><div class="slide-number">Kaustubh Hiware · 11</div>
+  <div class="panel layout-image-right" data-show="0"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (1/4)</h2></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>dolphin.jpeg - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/dolphin.jpeg" alt="dolphin"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="1"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (2/4)</h2></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>google-zara.gif - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/google-zara.gif" alt="google zara"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="2"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I just want to be part of your symphony (3/4)</h2><div class="body reveal d3">The dolphin becomes a pose in a song</div></div><div class="img-wrap"><div class="win"><div class="titlebar"><span>dolphin-pose.avif - Paint</span><span class="btns"><i>_</i><i>□</i><i>×</i></span></div><div class="menubar">File&nbsp;&nbsp;Edit&nbsp;&nbsp;View&nbsp;&nbsp;Image&nbsp;&nbsp;Colors&nbsp;&nbsp;Help</div><div class="canvas"><img src="./images/dolphin-pose.avif" alt="dolphin pose"></div><div class="palette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="panel layout-image-right" data-show="3"><div class="copy"><div class="arc-label reveal d1"><span class="arc-label-text">Purpose · 3/3</span><span class="section-line"></span></div><h2 class="slide-title reveal d2">I am a part of your symphony (4/4)</h2><div class="body reveal d3">The pose becomes a part of the lore</div></div><div class="img-wrap big"><video class="reddit-embed" data-autoplay src="./media/symphony.mp4" playsinline controls preload="none"></video></div></div><div class="slide-event">Nerd Nite Tokyo #84 · 2026.12.11</div><div class="slide-number">Kaustubh Hiware · 11</div>
 </section>
 <section class="slide content layout-panels" data-steps="1" >
   <div class="accent-bar"></div>

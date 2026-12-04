@@ -1,7 +1,7 @@
 /* ===========================================
    HISTORY OF MEMES: deck runtime
    Fixed 1920x1080 stage, keyboard/click/swipe nav, click steps,
-   URL hash, progress bar, YouTube audio, ambient canvas.
+   URL hash, progress bar, local audio/video, ambient canvas.
    =========================================== */
 
 /* === CONSTANTS === */
@@ -12,7 +12,14 @@ const KEEP_SLIDE_COUNT = 2;
 const SWIPE_PX = 50;
 const RICK_CLICKS = 3;
 const RICK_ID = 'dQw4w9WgXcQ';
-const YT_EMBED = 'https://www.youtube.com/embed/';
+/* Local media (works offline). Keys are the clip IDs used in data-audio and data-clip. */
+const MEDIA = {
+    'IUNOCi0RxhA': './media/bruh.mp3',
+    '-BqVKDB9sDw': './media/faaah.mp3',
+    'ioE_O7Lm0I4': './media/ominous.mp3',
+    [RICK_ID]: './media/rick.mp4',
+};
+const VIDEO_EXT = '.mp4';
 /* DVD-style logo: heavy italic word on top, a disc (ellipse) below with a cut-out word */
 const LOGO_TOP = 'MEMES';
 const LOGO_DISC = 'LOL';
@@ -65,12 +72,13 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-/* === YOUTUBE (audio only, or visible) === */
+/* === MEDIA (audio only, or visible video) === */
 function mountFrame(parent, id, cls) {
-    const f = document.createElement('iframe');
-    f.src = `${YT_EMBED}${id}?autoplay=1&controls=0&playsinline=1&rel=0`;
-    f.allow = 'autoplay; encrypted-media; fullscreen';
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    const src = MEDIA[id];
+    const f = document.createElement(src.endsWith(VIDEO_EXT) ? 'video' : 'audio');
+    f.src = src;
+    f.autoplay = true;
+    f.playsInline = true;
     f.className = cls;
     f.dataset.id = id;
     parent.appendChild(f);
@@ -105,6 +113,14 @@ function syncRick(cur) {
         btn.classList.add('nope');
     }
 }
+/* A video with data-autoplay plays when its panel shows, and rewinds when it hides */
+function syncAutoplay(cur) {
+    document.querySelectorAll('video[data-autoplay]').forEach(v => {
+        const on = cur.contains(v) && v.closest('[data-show]').classList.contains('shown');
+        if (!on) { v.pause(); v.currentTime = 0; }
+        else if (v.paused && v.currentTime === 0) v.play().catch(() => {});
+    });
+}
 document.querySelector('.play-btn')?.addEventListener('click', () => next());
 
 /* Sound slide: each button replays its own clip on click */
@@ -130,6 +146,7 @@ function render() {
     if (!wantAudio && KEEP_SLIDE >= 0 && idx > KEEP_SLIDE && idx < KEEP_SLIDE + KEEP_SLIDE_COUNT) wantAudio = slides[KEEP_SLIDE].dataset.audio;
     setAudio(wantAudio);
     syncRick(cur);
+    syncAutoplay(cur);
 }
 function show(i, s = 0, push = true) {
     const target = Math.max(0, Math.min(slides.length - 1, i));
@@ -162,7 +179,7 @@ addEventListener('keydown', e => {
     else if (e.key === 'End') show(slides.length - 1);
 });
 addEventListener('click', e => {
-    if (e.target.closest('a, button, iframe')) return;
+    if (e.target.closest('a, button, video')) return;
     next();
 });
 let touchX = null;
