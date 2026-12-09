@@ -441,6 +441,8 @@ ul.body { padding-left: 1.4em; }
 .profile-list li::marker { color: var(--accent); }
 .profile-right { position: absolute; left: 960px; right: 100px; top: calc(50% - var(--profile-lift)); transform: translateY(-50%); display: flex; flex-direction: column; gap: 32px; align-items: center; z-index: 2; }
 .profile-right .canvas img { max-width: 374px; max-height: 374px; }
+.qr-sticker { --qr-size: 180px; position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.qr-sticker .frame img { width: var(--qr-size); }
 
 /* Overview folded into the speaker slide as one horizontal row */
 .profile-overview { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: var(--overview-bottom); z-index: 2; }
